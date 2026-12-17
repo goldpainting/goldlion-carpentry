@@ -1,0 +1,963 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-heading: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --color-ink-rich: #0c0d0e;
+  --color-gold-rich: #e4ad42;
+  --color-warm-panel: #f7f7f7;
+  --shadow-premium: 0 24px 55px rgba(0, 0, 0, 0.22);
+}
+
+html {
+  background: #0c0d0e;
+  max-width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #ffffff;
+  color: #0c0d0e;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+svg,
+iframe {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  a,
+  button,
+  span {
+    overflow-wrap: break-word;
+  }
+}
+
+::selection {
+  background: #e4ad42;
+  color: #0c0d0e;
+}
+
+.font-heading {
+  font-family: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blogCardZoomOut {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes blogHeroEnter {
+  from {
+    filter: blur(8px);
+    opacity: 0;
+    transform: translateY(18px) scale(1.025);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes blogPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes blogCategoryLinkEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes heroPanelEnter {
+  from {
+    filter: blur(10px);
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes heroLineEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroRollerPass {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-160%);
+  }
+  100% {
+    transform: translateX(160%);
+  }
+}
+
+.hover-lift {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.2);
+}
+
+/* Scroll reveal.
+   Each block declares where it travels from with data-reveal, written into the
+   HTML on the server. Nothing is added to the DOM afterwards, so React hydrates
+   exactly the markup it rendered and no block depends on a script to become
+   readable: without support the content simply sits in its final state.
+
+   The timeline is the element's own passage through the scrollport, so a block
+   that is already on screen at load, or one that was scrolled past before the
+   page settled, is resolved at 100% and needs no catching up. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Side entrances begin outside their final box. Clipping the horizontal
+       axis keeps that travel from widening the page; `clip` rather than
+       `hidden` creates no scroll container, so sticky positioning and vertical
+       overflow keep behaving as they did. */
+    main {
+      overflow-x: clip;
+    }
+
+    /* `overflow: hidden` turns an element into a scroll container, and a view
+       timeline resolves against the nearest one. Measured on this page: 37 of
+       79 revealing blocks sat inside a clipped wrapper, so their timeline
+       tracked a box that never scrolls and their progress froze part-way — the
+       embedded map among them, stuck at 0.894 across 420px of scrolling.
+
+       `clip` clips the same pixels without creating a scroll container. It is
+       applied here rather than at the ~50 call sites so the rule cannot drift
+       out of sync, and only inside this block, so a browser without
+       scroll-driven animations keeps the original clipping. The carousel
+       genuinely scrolls and opts out through the attribute it already carries. */
+    main
+      [class~='overflow-hidden']:not(
+        [data-no-scroll-reveal],
+        [data-no-scroll-reveal] *
+      ) {
+      overflow: clip;
+    }
+
+    /* Every block that arrives carries its own entrance: headings, paragraphs,
+       lists, images, the embedded map, the cards and the figures. Wrapper
+       elements are deliberately absent. A section and the contents inside it
+       both animating would multiply their opacities, and the page would read
+       as mud rather than as motion.
+
+       `:where()` holds this at the specificity of `main` alone, which leaves
+       every rule below free to redirect it without an arms race. */
+    main
+      :where(
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        ul,
+        ol,
+        blockquote,
+        table,
+        form,
+        img,
+        picture,
+        video,
+        iframe,
+        article,
+        figure,
+        details,
+        div:not(
+          :has(
+            h1,
+            h2,
+            h3,
+            h4,
+            p,
+            img,
+            iframe,
+            article,
+            figure,
+            video,
+            form,
+            ul,
+            ol,
+            table,
+            div,
+            details
+          )
+        ),
+        .scroll-reveal,
+        .reveal-up,
+        [data-reveal]
+      ) {
+      animation: revealIn both;
+      /* Firefox needs an explicit duration before it will apply the animation,
+         even though the timeline, not the clock, drives the progress. */
+      animation-duration: 1ms;
+      animation-timeline: view();
+      /* Both offsets sit on `cover`, which starts the moment the block's top
+         edge reaches the bottom of the scrollport.
+
+         The end is a length rather than a percentage on purpose: a percentage
+         is measured against the block's own pass through the scrollport, so a
+         tall section earned a proportionally longer window and was measured
+         here still fading in 846px later — text read at half opacity. A length
+         gives every block the same window whatever its height, and expressing
+         it in `vh` keeps that window the same fraction of the screen on a
+         phone as on a desktop. At 55vh a block finishes arriving once it sits
+         a little above the middle of the viewport. */
+      animation-range: cover 0% cover 55vh;
+    }
+
+    /* Travel is carried by two custom properties rather than by a keyframe per
+       direction, so one rule can redirect a block without swapping animations.
+
+       Sibling parity is only the starting guess, used before scripting runs and
+       when it never does. The real rule is the block's position on screen, which
+       a stylesheet cannot ask about; ScrollRevealDirection measures it and
+       overrides these two values. */
+    main
+      :where(
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        ul,
+        ol,
+        blockquote,
+        table,
+        form,
+        img,
+        picture,
+        video,
+        iframe,
+        article,
+        figure,
+        details,
+        div:not(
+          :has(
+            h1,
+            h2,
+            h3,
+            h4,
+            p,
+            img,
+            iframe,
+            article,
+            figure,
+            video,
+            form,
+            ul,
+            ol,
+            table,
+            div,
+            details
+          )
+        )
+      ):nth-child(odd) {
+      --reveal-x: -72px;
+      --reveal-y: 16px;
+    }
+
+    main
+      :where(
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        ul,
+        ol,
+        blockquote,
+        table,
+        form,
+        img,
+        picture,
+        video,
+        iframe,
+        article,
+        figure,
+        details,
+        div:not(
+          :has(
+            h1,
+            h2,
+            h3,
+            h4,
+            p,
+            img,
+            iframe,
+            article,
+            figure,
+            video,
+            form,
+            ul,
+            ol,
+            table,
+            div,
+            details
+          )
+        )
+      ):nth-child(even) {
+      --reveal-x: 72px;
+      --reveal-y: 16px;
+    }
+
+    /* A server-rendered marker is a deliberate choice about one element, so it
+       outranks the positional rules above: it ties with them on specificity
+       and wins by order. */
+    main [data-reveal='up'] {
+      --reveal-x: 0px;
+      --reveal-y: 44px;
+    }
+
+    main [data-reveal='left'] {
+      --reveal-x: -72px;
+      --reveal-y: 16px;
+    }
+
+    main [data-reveal='right'] {
+      --reveal-x: 72px;
+      --reveal-y: 16px;
+    }
+
+    main [data-reveal='scale'] {
+      animation-name: revealScale;
+    }
+
+    main [data-reveal='wipe'] {
+      animation-name: revealWipe;
+    }
+
+    /* Text and images inside a card ride in with the card. Letting them travel
+       on their own would fade a heading in over its own panel and stack two
+       opacity curves on the same pixels. */
+    main
+      :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        ul,
+        ol,
+        blockquote,
+        table,
+        form,
+        img,
+        picture,
+        video,
+        iframe,
+        article,
+        figure,
+        details,
+        .scroll-reveal,
+        .reveal-up,
+        [data-reveal]
+      )
+      :is(
+        h1,
+        h2,
+        h3,
+        h4,
+        p,
+        ul,
+        ol,
+        blockquote,
+        table,
+        form,
+        img,
+        picture,
+        video,
+        iframe,
+        details,
+        summary,
+        div
+      ) {
+      animation-name: none;
+    }
+
+    /* Likewise a wrapper whose children already carry the entrance. */
+    main :is(.scroll-reveal, .reveal-up):has(article, figure, [data-reveal]) {
+      animation-name: none;
+    }
+
+    main figure:not([data-reveal]) {
+      animation-name: revealScale;
+    }
+
+    /* One column on a narrow screen: nothing has a side to come from, and a
+       72px slide reads as a lurch at that width. Declared after the rules it
+       replaces, which it ties with on specificity. */
+    @media (width < 48rem) {
+      main
+        :where(
+          h1,
+          h2,
+          h3,
+          h4,
+          p,
+          ul,
+          ol,
+          blockquote,
+          table,
+          form,
+          img,
+          picture,
+          video,
+          iframe,
+          article,
+          figure,
+          details,
+          div:not(
+            :has(
+              h1,
+              h2,
+              h3,
+              h4,
+              p,
+              img,
+              iframe,
+              article,
+              figure,
+              video,
+              form,
+              ul,
+              ol,
+              table,
+              div,
+              details
+            )
+          )
+        ):nth-child(n),
+      main [data-reveal] {
+        --reveal-x: 0px;
+        --reveal-y: 44px;
+      }
+    }
+
+    /* A subtree marked data-no-scroll-reveal manages its own visibility — a
+       carousel, for instance, whose off-slide items never enter the scrollport
+       and would otherwise sit at opacity 0 until swiped into view. Written as
+       its own rule, and last, so it outranks every assignment above. */
+    main [data-no-scroll-reveal],
+    main [data-no-scroll-reveal] * {
+      animation-name: none;
+      animation-timeline: auto;
+    }
+  }
+}
+
+/* One keyframe for every direction. The start offset is read from two custom
+   properties, so a block changes where it comes from by changing two values
+   rather than by switching to a different animation — which would restart it.
+   The fallbacks keep an unscripted page rising gently rather than standing
+   still. */
+@keyframes revealIn {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--reveal-x, 0px), var(--reveal-y, 44px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes revealScale {
+  from {
+    filter: blur(9px);
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* A roller pass: the block is uncovered left to right instead of faded in. */
+@keyframes revealWipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Hero entrance: one rehearsed sequence on first paint. The panel lifts and
+   sharpens, its children arrive in reading order, and the headline is rolled
+   on left to right like a fresh coat. CSS keyframes run before hydration, so
+   the sequence never waits on React, and every hero on the site shares it. */
+.hero-enter {
+  animation: heroPanelEnter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: filter, opacity, transform;
+}
+
+.hero-enter > * {
+  animation: heroLineEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-enter > *:nth-child(1) {
+  animation-delay: 120ms;
+}
+
+.hero-enter > *:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.hero-enter > *:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.hero-enter > *:nth-child(4) {
+  animation-delay: 360ms;
+}
+
+.hero-enter > *:nth-child(5) {
+  animation-delay: 440ms;
+}
+
+.hero-enter > *:nth-child(6) {
+  animation-delay: 520ms;
+}
+
+.hero-enter > *:nth-child(n + 7) {
+  animation-delay: 600ms;
+}
+
+/* Declared last so it outranks the stagger above on the same element. */
+.hero-enter > .hero-enter-headline {
+  animation: heroRollerPass 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 140ms;
+  will-change: clip-path;
+}
+
+.blog-hero-enter {
+  animation: blogHeroEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, filter, transform;
+}
+
+.blog-panel-enter {
+  animation: blogPanelEnter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 90ms;
+  will-change: opacity, transform;
+}
+
+.blog-sidebar-enter {
+  animation: blogPanelEnter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 150ms;
+  transform-origin: left top;
+  will-change: opacity, transform;
+}
+
+.blog-content-enter {
+  animation: blogPanelEnter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 210ms;
+  will-change: opacity, transform;
+}
+
+.blog-category-list-enter > * {
+  animation: blogCategoryLinkEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.blog-category-list-enter > :nth-child(1) {
+  animation-delay: 220ms;
+}
+
+.blog-category-list-enter > :nth-child(2) {
+  animation-delay: 250ms;
+}
+
+.blog-category-list-enter > :nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.blog-category-list-enter > :nth-child(4) {
+  animation-delay: 310ms;
+}
+
+.blog-category-list-enter > :nth-child(5) {
+  animation-delay: 340ms;
+}
+
+.blog-category-list-enter > :nth-child(6) {
+  animation-delay: 370ms;
+}
+
+.blog-category-list-enter > :nth-child(7) {
+  animation-delay: 400ms;
+}
+
+.blog-category-list-enter > :nth-child(8) {
+  animation-delay: 430ms;
+}
+
+.blog-category-list-enter > :nth-child(9) {
+  animation-delay: 460ms;
+}
+
+.blog-category-list-enter > :nth-child(10) {
+  animation-delay: 490ms;
+}
+
+.blog-category-list-enter > :nth-child(11) {
+  animation-delay: 520ms;
+}
+
+.blog-category-list-enter > :nth-child(12) {
+  animation-delay: 550ms;
+}
+
+.blog-category-list-enter > :nth-child(13) {
+  animation-delay: 580ms;
+}
+
+.blog-card-enter {
+  animation: blogCardZoomOut 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center top;
+  will-change: opacity, transform;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(1) {
+  animation-delay: 260ms;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(2) {
+  animation-delay: 310ms;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(3) {
+  animation-delay: 360ms;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(4) {
+  animation-delay: 410ms;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(5) {
+  animation-delay: 460ms;
+}
+
+.blog-card-grid-enter > .blog-card-enter:nth-child(6) {
+  animation-delay: 510ms;
+}
+
+.blog-pagination-enter {
+  animation: blogPanelEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 560ms;
+}
+
+.shimmer-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-panel::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto auto -35%;
+  width: 40%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-18deg);
+  animation: shimmerSweep 6s ease-in-out infinite;
+}
+
+.lux-panel {
+  border: 1px solid rgba(228, 173, 66, 0.25);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-premium);
+}
+
+.lux-panel-dark {
+  border: 1px solid rgba(228, 173, 66, 0.22);
+  background: #1f2124;
+  box-shadow: var(--shadow-premium);
+}
+
+.editorial-kicker {
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #e4ad42;
+}
+
+.gold-outline {
+  box-shadow:
+    inset 0 0 0 1px rgba(228, 173, 66, 0.35),
+    0 18px 35px rgba(0, 0, 0, 0.18);
+}
+
+.project-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 13, 14, 0.08) 0%,
+    rgba(12, 13, 14, 0.78) 100%
+  );
+}
+
+.texture-grid {
+  background-image:
+    linear-gradient(rgba(228, 173, 66, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(228, 173, 66, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.process-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.process-toggle::before {
+  content: '+';
+  display: inline-block;
+  min-width: 1rem;
+}
+
+.process-accordion[open] .process-toggle::before {
+  content: '-';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift,
+  .hover-lift:hover,
+  [data-reveal],
+  .hero-enter,
+  .hero-enter > *,
+  .blog-hero-enter,
+  .blog-panel-enter,
+  .blog-sidebar-enter,
+  .blog-content-enter,
+  .blog-category-list-enter > *,
+  .blog-card-enter,
+  .blog-pagination-enter,
+  .animate-float-slow,
+  .shimmer-panel::after {
+    animation: none !important;
+    clip-path: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-heebo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
