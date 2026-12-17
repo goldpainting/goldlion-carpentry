@@ -13,6 +13,12 @@ const config: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   agentRules: false,
+  images: {
+    // Every image in public/ is already a resized WebP, so serve the files
+    // as static assets and spend none of the team's Image Optimization quota
+    // (transformations, cache reads and writes) on this site.
+    unoptimized: true,
+  },
   experimental: {
     turbopackRustReactCompiler: true,
     turbopackLazyDynamicImports: true,
