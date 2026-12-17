@@ -4,6 +4,7 @@ import {
   FaCheckCircle,
   FaChevronDown,
   FaHammer,
+  FaMapMarkedAlt,
   FaPhoneAlt,
   FaStar,
 } from 'react-icons/fa';
@@ -12,6 +13,7 @@ import EstimateRequestForm from './components/EstimateRequestForm';
 import FaqSchema from './components/FaqSchema';
 import Interlinks from './components/Interlinks';
 import LinkedText from './components/LinkedText';
+import { cityPageHref } from './components/navigationData';
 import ServiceImageGallery from './components/ServiceImageGallery';
 import {
   type CarpentrySection,
@@ -34,6 +36,7 @@ import {
   googleReviewCount,
   googleReviewsHref,
   mainSiteUrl,
+  serviceAreaNames,
 } from './siteConfig';
 
 const proof = [
@@ -74,11 +77,12 @@ export default function CustomCarpentryPage() {
         />
       ))}
 
-      <WhyChooseSection />
-      <ProcessSection />
       <OtherServicesSection />
-      <FaqSection />
-      <EstimateSection />
+      <ProcessSection />
+      <WhyChooseSection />
+      <EstimateAndFaqSection />
+      <AreaOfServicesSection />
+      <CallBand />
     </main>
   );
 }
@@ -498,94 +502,127 @@ function OtherServicesSection() {
   );
 }
 
-function FaqSection() {
+// Mirrors the painting home page's #contactus block: estimate form on the
+// left, FAQ on the right.
+function EstimateAndFaqSection() {
   return (
-    <section
-      id="faq"
-      className="scroll-mt-24 bg-[#f3f3f3] px-4 py-18 sm:px-6 lg:px-8"
-    >
-      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.38fr_0.62fr]">
+    <section id="estimate" className="scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.46fr_0.54fr] lg:items-start">
         <div className="scroll-reveal">
-          <SectionKicker text="FAQ" dark />
-          <h2 className="mt-3 font-heading text-4xl font-black">
+          <SectionKicker text="Free Estimate" dark />
+          <h2 className="mt-3 font-heading text-3xl leading-tight font-black sm:text-4xl">
+            {finalCta.title}
+          </h2>
+          <LinkedText
+            text={finalCta.text}
+            className="mt-5 text-lg leading-8 text-[#1f2124]"
+          />
+          <a
+            href={businessPhoneHref}
+            className="mt-6 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#d90000] px-6 py-3.5 font-black text-white transition hover:bg-[#e4ad42] hover:text-[#0c0d0e] sm:w-auto"
+          >
+            <FaPhoneAlt aria-hidden="true" />
+            {finalCta.cta} | {businessPhoneDisplay}
+          </a>
+          <Interlinks labels={finalCta.interlinks} />
+          <div className="mt-8 rounded-2xl border-t-4 border-[#e4ad42] bg-[#1f2124] p-6 text-white sm:p-8">
+            <h3 className="font-heading text-2xl font-black text-[#e4ad42]">
+              Contact Form
+            </h3>
+            <p className="mt-2 mb-6 text-sm text-[#dddddd]">
+              Tell us about your project and we will schedule your free in-home
+              estimate.
+            </p>
+            <EstimateRequestForm />
+          </div>
+        </div>
+
+        <div
+          id="faq"
+          className="scroll-mt-24 bg-white p-6 shadow-[1px_1px_10px_rgba(0,0,0,0.18)]"
+        >
+          <h2 className="font-heading text-4xl font-black">
             Frequently Asked Questions
           </h2>
-          <p className="mt-5 text-lg leading-8 text-[#1f2124]">
-            Clear answers help homeowners plan a carpentry project before
-            booking.
-          </p>
-        </div>
-        <div className="grid gap-3">
-          {faqs.map((faq) => (
-            <details
-              key={faq.q}
-              name="carpentry-faq"
-              className="group border-l-4 border-[#e4ad42] bg-white shadow-[1px_1px_8px_rgba(0,0,0,0.12)]"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-heading text-lg font-black [&::-webkit-details-marker]:hidden">
-                <h3>{faq.q}</h3>
-                <FaChevronDown
-                  aria-hidden="true"
-                  className="shrink-0 text-[#8a5f17] transition group-open:rotate-180"
-                />
-              </summary>
-              <div className="px-5 pb-5">
-                <p className="leading-7 text-[#1f2124]">{faq.a}</p>
-                <Interlinks labels={faq.interlinks} />
-              </div>
-            </details>
-          ))}
+          <div className="mt-8 space-y-4">
+            {faqs.map((faq) => (
+              <details
+                key={faq.q}
+                name="carpentry-faq"
+                className="group overflow-hidden rounded-xl border border-[#0c0d0e]/12 bg-[#f7f7f7] transition open:border-[#e4ad42] open:bg-white open:shadow-[0_14px_28px_rgba(0,0,0,0.08)]"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-heading text-base font-black transition hover:bg-[#0c0d0e] hover:text-[#e4ad42] [&::-webkit-details-marker]:hidden">
+                  <h3>{faq.q}</h3>
+                  <FaChevronDown
+                    aria-hidden="true"
+                    className="shrink-0 text-[#8a5f17] transition group-open:rotate-180"
+                  />
+                </summary>
+                <div className="border-t border-[#0c0d0e]/10 px-5 py-4">
+                  <p className="leading-7 text-[#1f2124]">{faq.a}</p>
+                  <Interlinks labels={faq.interlinks} />
+                </div>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function EstimateSection() {
+function AreaOfServicesSection() {
   return (
-    <section
-      id="estimate"
-      className="relative scroll-mt-24 overflow-hidden bg-[#0c0d0e] px-4 py-18 text-white sm:px-6 lg:px-8"
-    >
-      <div className="absolute inset-0 opacity-25">
-        <Image
-          src={finalCta.image.src}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+    <section className="bg-[#dddddd] px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="text-center font-heading text-4xl font-black">
+          Area Of Services
+        </h2>
+        <ul className="mt-8 flex flex-wrap justify-center gap-3">
+          {serviceAreaNames.map((area) => {
+            const href = cityPageHref[area];
+            const className =
+              'inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold shadow-sm';
+            return (
+              <li key={area}>
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${className} transition hover:bg-[#e4ad42]`}
+                  >
+                    <FaMapMarkedAlt aria-hidden="true" />
+                    {area}
+                  </a>
+                ) : (
+                  <span className={className}>
+                    <FaMapMarkedAlt aria-hidden="true" />
+                    {area}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-        <div className="scroll-reveal">
-          <SectionKicker text="Free Estimate" />
-          <h2 className="mt-3 font-heading text-3xl leading-tight font-black sm:text-4xl lg:text-5xl">
-            {finalCta.title}
-          </h2>
-          <LinkedText
-            text={finalCta.text}
-            tone="dark"
-            className="mt-5 text-lg leading-8 text-[#dddddd]"
-          />
-          <a
-            href={businessPhoneHref}
-            className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full border-2 border-[#e4ad42] px-6 py-3.5 font-black text-[#e4ad42] transition hover:bg-[#e4ad42] hover:text-[#0c0d0e] sm:w-auto"
-          >
-            <FaPhoneAlt aria-hidden="true" />
-            {finalCta.cta} | {businessPhoneDisplay}
-          </a>
-          <Interlinks labels={finalCta.interlinks} tone="dark" />
-        </div>
-        <div className="scroll-reveal border-t-4 border-[#e4ad42] bg-[#0c0d0e]/92 p-6 shadow-[0_24px_55px_rgba(0,0,0,0.45)] backdrop-blur-sm sm:p-8">
-          <h3 className="font-heading text-2xl font-black text-[#e4ad42]">
-            Contact Form
-          </h3>
-          <p className="mt-2 mb-6 text-sm text-[#dddddd]">
-            Tell us about your project and we will schedule your free in-home
-            estimate.
-          </p>
-          <EstimateRequestForm />
-        </div>
+    </section>
+  );
+}
+
+function CallBand() {
+  return (
+    <section className="bg-[#d39620] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <h2 className="font-heading text-2xl font-black sm:text-3xl">
+          Get Expert Carpentry Services from Gold Lion Painting Inc
+        </h2>
+        <a
+          href={businessPhoneHref}
+          className="inline-flex w-full shrink-0 justify-center rounded-lg bg-[#0c0d0e] px-5 py-4 text-center font-bold text-white uppercase shadow-[0_0_10px_rgba(0,0,0,0.45)] transition hover:bg-[#a97a36] sm:w-auto sm:px-6"
+        >
+          Give Us A Call! {businessPhoneDisplay}
+        </a>
       </div>
     </section>
   );
